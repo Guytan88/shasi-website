@@ -356,3 +356,30 @@ body.has-app-bar { padding-bottom: 96px; }
   .app-bar img { display: none; }
   .app-bar-text strong { white-space: normal; }
 }
+
+/* ===== Fuel cost calculator ===== */
+.fuel-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 26px 0 8px; }
+.fuel-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fuel-field > label, .fuel-field > span.fuel-label { font-size: 14px; font-weight: 500; color: var(--muted); }
+.fuel-input {
+  display: flex; align-items: center; min-height: 56px; background: var(--surface);
+  border: 2px solid var(--ink); border-radius: 14px; overflow: hidden;
+}
+.fuel-input:focus-within { box-shadow: 0 0 0 4px rgba(23,23,23,.12); }
+.fuel-input input, .fuel-input select {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--ink);
+  font: 700 22px/1 "Rubik", system-ui, sans-serif; padding: 0 14px; height: 52px;
+}
+.fuel-input select { font-size: 17px; font-weight: 500; cursor: pointer; }
+.fuel-input .fuel-suffix { flex: none; padding: 0 14px; color: var(--muted); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.fuel-unit-select { flex: none; max-width: 52%; border-inline-start: 1px solid var(--border) !important; }
+.fuel-check { display: flex; align-items: center; gap: 10px; font-weight: 500; cursor: pointer; align-self: end; min-height: 56px; }
+.fuel-check input { width: 22px; height: 22px; accent-color: var(--ink); }
+.fuel-big { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 0; font-variant-numeric: tabular-nums; }
+.fuel-card .kv { margin-top: 16px; }
+.fuel-card dd strong { font-size: 18px; }
+@media (max-width: 560px) {
+  .fuel-form { grid-template-columns: 1fr; }
+  .fuel-big { font-size: 36px; }
+}
+.tool-promo { display: grid; gap: 12px; }

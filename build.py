@@ -140,6 +140,7 @@ def layout(title, description, path, body, extra_head="", og_type="website"):
     </div>
     <nav>
       <a href="/car-check">בדיקת רכב לפי מספר רישוי</a>
+      <a href="/fuel-calculator">מחשבון דלק</a>
       <a href="/blog">מדריכים</a>
       <a href="/about">על Shasi</a>
       <a href="/privacy">מדיניות פרטיות</a>
@@ -238,6 +239,10 @@ def render_home(articles):
   <a class="tool-promo-box" href="/car-check">
     <div><strong>בדיקת רכב לפי מספר רישוי – חינם</strong><p>מתי הטסט הבא, כמה יד, ק"מ בטסט האחרון וריקולים פתוחים. ישירות ממאגרי משרד התחבורה.</p></div>
     <span class="btn">לבדיקה ←</span>
+  </a>
+  <a class="tool-promo-box" href="/fuel-calculator">
+    <div><strong>מחשבון דלק – כמה תעלה הנסיעה?</strong><p>מרחק, ק"מ לליטר ומחיר הדלק, והעלות מוכנה. כולל הלוך-חזור וחלוקה בין נוסעים.</p></div>
+    <span class="btn">לחישוב ←</span>
   </a>
 </section>
 
@@ -473,6 +478,83 @@ def render_car_check():
     return layout(f"בדיקת רכב לפי מספר רישוי – חינם, טסט, יד וריקולים | {SITE_NAME}", desc, path, body, head)
 
 
+FUEL_FAQ = [
+    {"q": "איך מחשבים עלות דלק לנסיעה?", "a": "מחלקים את אורך הנסיעה בק\"מ בצריכת הדלק של הרכב (ק\"מ לליטר), ומכפילים במחיר הליטר. לדוגמה: 150 ק\"מ ברכב שעושה 15 ק\"מ לליטר צורכים 10 ליטר, וב-7.80 ₪ לליטר זה 78 ₪."},
+    {"q": "איך יודעים כמה ק\"מ לליטר הרכב שלי עושה?", "a": "הכי מדויק: ממלאים מיכל עד הסוף, מאפסים את מד המרחק (Trip), ובתדלוק הבא מחלקים את הק\"מ שנסעתם בליטרים שנכנסו. רוב הרכבים מציגים גם צריכה ממוצעת במחשב הדרך, אבל היא נוטה להיות קצת אופטימית."},
+    {"q": "מה ההבדל בין ק\"מ לליטר לבין ליטר ל-100 ק\"מ?", "a": "אלה שתי דרכים לומר את אותו הדבר. בק\"מ לליטר מספר גבוה יותר עדיף; בליטר ל-100 ק\"מ מספר נמוך יותר עדיף. להמרה מחלקים 100 במספר: 15 ק\"מ לליטר הם 6.7 ליטר ל-100 ק\"מ. במחשבון אפשר לבחור את היחידה, והמספר מומר אוטומטית."},
+    {"q": "מה מחיר הדלק בישראל?", "a": "מחיר בנזין 95 בשירות עצמי נקבע בכל חודש על ידי משרד האנרגיה, ובאילת הוא נמוך יותר כי אין מע\"מ. המחשבון ממולא במחיר משוער; כדאי לעדכן אותו לפי המחיר בתחנה שבה אתם מתדלקים."},
+    {"q": "איך אפשר להוריד את הוצאות הדלק?", "a": "לחץ אוויר נכון בצמיגים, מסנן אוויר נקי וטיפולים בזמן חוסכים כמה אחוזים בצריכה. גם נהיגה רגועה, בלי האצות ובלימות חדות, ופריקת משקל מיותר מתא המטען עוזרות. <a href=\"/#download\">Shasi</a> מזכירה לכם מתי הטיפול הבא, כדי שהרכב יישאר חסכוני."},
+]
+
+
+def render_fuel_calc():
+    path = "/fuel-calculator"
+    desc = "מחשבון דלק חינם: כמה תעלה הנסיעה לפי מרחק, צריכת הדלק של הרכב (ק\"מ לליטר) ומחיר הליטר. כולל הלוך-חזור, חלוקה בין נוסעים ועלות חודשית."
+    faq_html, faq_ld = faq_block(FUEL_FAQ, "שאלות נפוצות")
+    config = {
+        "locale": "he-IL",
+        "units": [
+            {"id": "kmpl", "system": "metric", "dist": "ק״מ", "dist1": "ק״מ", "vol": "ליטר", "priceLabel": "₪ לליטר", "currency": "ILS"},
+            {"id": "l100", "system": "metric", "dist": "ק״מ", "dist1": "ק״מ", "vol": "ליטר", "priceLabel": "₪ לליטר", "currency": "ILS"},
+        ],
+        "t": {
+            "fill": "הכניסו מרחק וצריכת דלק כדי לראות את העלות.",
+            "distance": "מרחק כולל", "fuel": "דלק נדרש",
+            "total": "עלות הדלק לנסיעה", "totalRound": "עלות הדלק הלוך וחזור",
+            "perPerson": "לכל אחד מ-{n} נוסעים", "perDist": "עלות ל{unit}",
+            "monthly": "אם נוסעים כך בכל יום עבודה (22 בחודש)",
+            "noPrice": "דלק נדרש. הוסיפו מחיר לליטר כדי לראות את העלות.",
+            "note": "החישוב לפי הצריכה שהזנתם. בפקקים, במזגן ובמהירות גבוהה הצריכה בפועל עולה.",
+            "remind": "רכב מטופל צורך פחות דלק. קבלו תזכורת לטיפול הבא, חינם",
+            "bar": {"title": "Shasi – תזכורות לטיפולים, טסט וביטוח", "text": "לפי מספר הרישוי שלכם, חינם", "button": "להורדה", "close": "סגירה"},
+        },
+    }
+    cfg_json = json.dumps(config, ensure_ascii=False).replace("</", "<\/")
+    head = (f'<script type="application/ld+json">{tool_ld("מחשבון דלק", path, desc, "he-IL")}</script>\n'
+            f'{faq_ld}\n<script src="/app-promo.js" defer></script>\n<script src="/fuel-calc.js" defer></script>')
+    body = f"""<section class="tool wrap narrow">
+  <h1>מחשבון דלק לנסיעה</h1>
+  <p class="lead">כמה תעלה לכם הנסיעה? מכניסים מרחק, כמה הרכב עושה לליטר ומחיר הדלק, ורואים מיד את העלות, גם הלוך-חזור ומחולק בין הנוסעים.</p>
+  <form id="fuel-form" class="fuel-form" autocomplete="off" novalidate>
+    <div class="fuel-field">
+      <label for="fuel-distance">מרחק הנסיעה</label>
+      <div class="fuel-input"><input id="fuel-distance" type="number" inputmode="decimal" min="0" step="any" value="100"><span class="fuel-suffix" id="fuel-distance-unit">ק״מ</span></div>
+    </div>
+    <label class="fuel-check"><input id="fuel-round" type="checkbox"> הלוך וחזור</label>
+    <div class="fuel-field">
+      <label for="fuel-consumption">צריכת דלק</label>
+      <div class="fuel-input"><input id="fuel-consumption" type="number" inputmode="decimal" min="0" step="any" value="14">
+        <select id="fuel-unit" class="fuel-unit-select" aria-label="יחידת צריכה"><option value="kmpl" selected>ק״מ לליטר</option><option value="l100">ליטר ל-100 ק״מ</option></select></div>
+    </div>
+    <div class="fuel-field">
+      <label for="fuel-price">מחיר הדלק</label>
+      <div class="fuel-input"><input id="fuel-price" type="number" inputmode="decimal" min="0" step="0.01" value="7.80"><span class="fuel-suffix" id="fuel-price-unit">₪ לליטר</span></div>
+    </div>
+    <div class="fuel-field">
+      <label for="fuel-people">מתחלקים בין</label>
+      <div class="fuel-input"><input id="fuel-people" type="number" inputmode="numeric" min="1" max="9" step="1" value="1"><span class="fuel-suffix">נוסעים</span></div>
+    </div>
+  </form>
+  <div id="fuel-result" class="tool-result" aria-live="polite"></div>
+  <script type="application/json" id="fuel-config">{cfg_json}</script>
+  <template id="store-buttons">{store_buttons("compact")}</template>
+
+  <div class="prose tool-info">
+    <h2>איך המחשבון עובד</h2>
+    <p>הנוסחה פשוטה: <strong>מרחק ÷ ק"מ לליטר × מחיר לליטר</strong>. אם בחרתם ליטר ל-100 ק"מ, החישוב הוא מרחק × צריכה ÷ 100 × מחיר. מחיר ברירת המחדל הוא בערך מחיר בנזין 95 בשירות עצמי; עדכנו אותו לפי התחנה, או למחיר הסולר אם יש לכם רכב דיזל.</p>
+    <h2>כמה רכב צורך בממוצע?</h2>
+    <ul>
+      <li><strong>רכב קטן או משפחתי בנזין:</strong> בערך 13–17 ק"מ לליטר.</li>
+      <li><strong>היברידי:</strong> בערך 18–24 ק"מ לליטר, בעיקר בעיר.</li>
+      <li><strong>ג'יפון או SUV:</strong> בערך 9–13 ק"מ לליטר.</li>
+    </ul>
+    <p>הצריכה בפועל תלויה בסגנון הנהיגה, בעומס ובמצב הרכב. צמיגים בלחץ נמוך ומסנן אוויר סתום מעלים אותה. רוצים לבדוק את הרכב שלכם? <a href="/car-check">בדיקת רכב לפי מספר רישוי</a>.</p>
+  </div>
+  {faq_html}
+</section>"""
+    return layout(f"מחשבון דלק – כמה תעלה הנסיעה? חישוב לפי ק\"מ לליטר | {SITE_NAME}", desc, path, body, head)
+
+
 def render_404():
     body = """<section class="wrap narrow page-head center">
   <h1>הדף לא נמצא</h1>
@@ -504,12 +586,13 @@ def main():
     write("about/index.html", render_about())
     write("privacy/index.html", render_privacy())
     write("car-check/index.html", render_car_check())
+    write("fuel-calculator/index.html", render_fuel_calc())
     write("404.html", render_404())
     for a in articles:
         write(f"blog/{a['slug']}/index.html", render_article(a, by_slug))
 
     today = date.today().isoformat()
-    urls = [("/", today), ("/car-check", today), ("/blog", today), ("/about", today), ("/privacy", today)]
+    urls = [("/", today), ("/car-check", today), ("/fuel-calculator", today), ("/blog", today), ("/about", today), ("/privacy", today)]
     urls += [(f"/blog/{a['slug']}", a["updated"]) for a in articles]
     sm = "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n'
